@@ -1,0 +1,15 @@
+{
+  "name": "quadstore-exp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "ISC",
+  "dependencies": {
+    "asynciterator": "^3.12.1",
+    "classic-level": "^3.0.0",
+    "n3": "^2.13.12",
+    "quadstore": "^16.0.3",
+    "quadstore-comunica": "^7.1.2",
+    "rdf-data-factory": "^2.1.0"
+  }
+}
