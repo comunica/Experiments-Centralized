@@ -5,7 +5,8 @@
 // - Stops evaluating a query after QUERY_TIMEOUT_S seconds (default 300) by destroying its result stream,
 //   which also destroys the iterators it reads from.
 // - quadstore-comunica bundles a Comunica build without result serializers, so results are serialized here:
-//   SELECT and ASK as SPARQL JSON, CONSTRUCT and DESCRIBE as N-Triples.
+//   SELECT and ASK as SPARQL JSON, or as SPARQL XML when the client accepts XML but not JSON
+//   (as the BSBM test driver does), and CONSTRUCT and DESCRIBE as N-Triples.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -68,6 +69,33 @@ function termToJson(term) {
   }
 }
 
+function escapeXml(value) {
+  return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&apos;' })[char]);
+}
+
+function termToXml(term) {
+  switch (term.termType) {
+    case 'NamedNode':
+      return `<uri>${escapeXml(term.value)}</uri>`;
+    case 'BlankNode':
+      return `<bnode>${escapeXml(term.value)}</bnode>`;
+    default: {
+      const { 'xml:lang': language, datatype } = termToJson(term);
+      const attribute = language
+        ? ` xml:lang="${escapeXml(language)}"`
+        : datatype ? ` datatype="${escapeXml(datatype)}"` : '';
+      return `<literal${attribute}>${escapeXml(term.value)}</literal>`;
+    }
+  }
+}
+
+// SPARQL JSON unless the client accepts SPARQL XML (or any XML) and not JSON.
+function wantsXml(accept = '') {
+  return !accept.includes('json') && accept.includes('xml');
+}
+
+const XML_HEAD = '<?xml version="1.0"?>\n<sparql xmlns="http://www.w3.org/2005/sparql-results#">';
+
 // Writes the items of a result stream as they come, and resolves once the stream ends.
 function writeStream(stream, res, writeItem) {
   return new Promise((resolve, reject) => {
@@ -77,13 +105,19 @@ function writeStream(stream, res, writeItem) {
   });
 }
 
-async function handleQuery(engine, query, res) {
+async function handleQuery(engine, query, accept, res) {
+  const xml = wantsXml(accept);
   const result = await engine.query(query);
 
   if (result.resultType === 'boolean') {
     const value = await result.execute();
-    res.writeHead(200, { 'content-type': 'application/sparql-results+json', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ head: {}, boolean: value }));
+    if (xml) {
+      res.writeHead(200, { 'content-type': 'application/sparql-results+xml', 'Access-Control-Allow-Origin': '*' });
+      res.end(`${XML_HEAD}<head/><boolean>${value}</boolean></sparql>\n`);
+    } else {
+      res.writeHead(200, { 'content-type': 'application/sparql-results+json', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ head: {}, boolean: value }));
+    }
     return;
   }
   if (result.resultType === 'void') {
@@ -105,7 +139,22 @@ async function handleQuery(engine, query, res) {
     stream.destroy();
   });
 
-  if (result.resultType === 'bindings') {
+  if (result.resultType === 'bindings' && xml) {
+    const variables = (await result.metadata()).variables.map(variable => variable.termType ? variable : variable.variable);
+    res.writeHead(200, { 'content-type': 'application/sparql-results+xml', 'Access-Control-Allow-Origin': '*' });
+    res.write(`${XML_HEAD}<head>${variables.map(variable => `<variable name="${escapeXml(variable.value)}"/>`).join('')}</head><results>`);
+    await writeStream(stream, res, (bindings) => {
+      let row = '\n<result>';
+      for (const variable of variables) {
+        const term = bindings.get(variable);
+        if (term) {
+          row += `<binding name="${escapeXml(variable.value)}">${termToXml(term)}</binding>`;
+        }
+      }
+      res.write(`${row}</result>`);
+    });
+    res.end('\n</results></sparql>\n');
+  } else if (result.resultType === 'bindings') {
     const variables = (await result.metadata()).variables.map(variable => variable.termType ? variable : variable.variable);
     res.writeHead(200, { 'content-type': 'application/sparql-results+json', 'Access-Control-Allow-Origin': '*' });
     res.write(`{"head":{"vars":${JSON.stringify(variables.map(variable => variable.value))}},"results":{"bindings":[`);
@@ -166,7 +215,7 @@ http.createServer(async (req, res) => {
       res.end('OK');
       return;
     }
-    await handleQuery(engine, query, res);
+    await handleQuery(engine, query, req.headers.accept, res);
   } catch (error) {
     if (res.destroyed) {
       return;
