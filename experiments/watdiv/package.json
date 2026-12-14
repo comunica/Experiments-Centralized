@@ -12,8 +12,8 @@
     "jbr": "cross-env NODE_OPTIONS=--max-old-space-size=8192 jbr",
     "validate": "jbr validate",
     "plot": "npm run plot-small && npm run plot-large && npm run plot-load",
-    "plot-small": "psbr tex query combinations/combination_*/output -n 'plot_small' -q '^[^C]' --svg --logY -c Paired --legendPos 1.17,1.0 --overrideCombinationLabels Comunica-Memory,Comunica-HDT,Oxigraph-Rust,Jena,Blazegraph,Virtuoso,GraphDB,QLever,Oxigraph-Rust-Memory,Jena-Memory",
-    "plot-large": "psbr tex query combinations/combination_*/output -n 'plot_large' -q '^C' --svg --logY -c Paired --legendPos 1.98,1.0 --overrideCombinationLabels Comunica-Memory,Comunica-HDT,Oxigraph-Rust,Jena,Blazegraph,Virtuoso,GraphDB,QLever,Oxigraph-Rust-Memory,Jena-Memory",
+    "plot-small": "psbr tex query combinations/combination_0/output combinations/combination_1/output combinations/combination_2/output combinations/combination_3/output combinations/combination_4/output combinations/combination_5/output combinations/combination_6/output combinations/combination_7/output combinations/combination_8/output combinations/combination_9/output combinations/combination_10/output -n 'plot_small' -q '^[^C]' --svg --logY -c Paired --legendPos 1.17,1.0 --overrideCombinationLabels Comunica-Memory,Comunica-HDT,Oxigraph-Rust,Jena,Blazegraph,Virtuoso,GraphDB,QLever,Oxigraph-Rust-Memory,Jena-Memory,Quadstore",
+    "plot-large": "psbr tex query combinations/combination_0/output combinations/combination_1/output combinations/combination_2/output combinations/combination_3/output combinations/combination_4/output combinations/combination_5/output combinations/combination_6/output combinations/combination_7/output combinations/combination_8/output combinations/combination_9/output combinations/combination_10/output -n 'plot_large' -q '^C' --svg --logY -c Paired --legendPos 1.98,1.0 --overrideCombinationLabels Comunica-Memory,Comunica-HDT,Oxigraph-Rust,Jena,Blazegraph,Virtuoso,GraphDB,QLever,Oxigraph-Rust-Memory,Jena-Memory,Quadstore",
     "plot-load": "node ../../scripts/load-times.js ."
   }
 }

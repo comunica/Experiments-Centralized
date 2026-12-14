@@ -21,7 +21,7 @@ The in-memory engines (`comunica-memory`, `oxigraph-memory` and `jena-memory`) c
 | `oxigraph-memory` | `memory_limit` of the Docker resource constraints, as Oxigraph has no limit of its own |
 | `jena-memory` | `-Xmx` in `JVM_ARGS` of `jena-memory.sh`, with `-XX:+ExitOnOutOfMemoryError` so that Fuseki stops instead of never answering when the heap runs out |
 
-The disk-based engines keep their own defaults, such as 4 GB for the TDB2-based `jena`.
+The disk-based engines keep their own defaults, such as 4 GB for the TDB2-based `jena`, and an 8 GB Node heap (`--max-old-space-size` in `Dockerfile-quadstore`) for `quadstore`.
 
 ## Ingestion time and store size
 
@@ -42,6 +42,7 @@ The store size is what the loaded dataset takes where the engine keeps it, so it
 | `virtuoso` | Pages in use in `virtuoso.db` after a checkpoint, as the file itself is preallocated |
 | `graphdb` | Repository directory |
 | `qlever` | Index files |
+| `quadstore` | LevelDB directory (`classic-level`), right after loading |
 
 Memory and disk sizes are not directly comparable: on disk, engines can use compression and formats that are slower to read.
 
@@ -58,6 +59,7 @@ This is needed because most engines keep evaluating a query after its client dis
 | Blazegraph | `maxQueryTimeMillis` in its endpoint URL |
 | GraphDB | the repository's `queryTimeout` in `graphdb.sh`, with `throwQueryEvaluationExceptionOnTimeout` so that it fails instead of returning partial results |
 | QLever | `TIMEOUT` in the `Qleverfile` (otherwise QLever defaults to 30 seconds) |
+| Quadstore | `QUERY_TIMEOUT_S` of `quadstore/run.js` (300 by default), which destroys the query's result stream and closes the connection; it also stops evaluating once the client disconnects |
 | Virtuoso | none: its timeouts return partial results, but it does stop evaluating once the client disconnects |
 
-Oxigraph JS and Quadstore evaluate queries in-process without timeout support.
+Oxigraph JS evaluates queries in-process without timeout support.
