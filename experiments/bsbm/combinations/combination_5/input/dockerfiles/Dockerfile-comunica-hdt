@@ -1,9 +1,6 @@
-# Adds the HDT actor to the Comunica master dev image, installing it from npm instead of the image's build-time registry
-FROM comunica/query-sparql-file:dev@sha256:11d437c7758833586b40d0a0e006b1fc581ecd98a5b33eb5481d2160490bce15
-
-RUN npm config set @comunica:registry https://registry.npmjs.org/ && \
-    npm install --no-save --omit=dev @comunica/actor-query-source-identify-hdt@5.0.1 @comunica/config-query-sparql-hdt@5.0.1 && \
-    test -f node_modules/hdt/build/Release/hdt.node
+# The HDT engine of the Comunica next/minor image, which reads HDT files with hdt-js
+# When bumping, match the versioned config import in comunica-hdt-config.json to config/config-default.json in this image.
+FROM comunica/query-sparql-hdt:next@sha256:1b2b195c6f0523960791d0838ea52937676f7454a6db074f4d22ad9a2ccd0b25
 
 ARG CONFIG_CLIENT
 ARG QUERY_TIMEOUT
@@ -18,7 +15,7 @@ ENV MAX_MEMORY=$MAX_MEMORY
 ENV QUERY_TIMEOUT=$QUERY_TIMEOUT
 ENV LOG_LEVEL=$LOG_LEVEL
 # Generic query executions per worker before it accepts requests, to warm up the JIT compiler
-# (the dataset is loaded during this warm-up; comunica-ingestion-timer.js reports how long that loading takes)
+# (the dataset is opened during this warm-up; comunica-ingestion-timer.js reports how long that opening takes)
 ENV WARMUP=2000
 
 EXPOSE 3000

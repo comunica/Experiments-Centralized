@@ -6,6 +6,12 @@ Please refer to the README within each `experiments/*` directory on how to run t
 The results of each round of experiments are in `results/`, in a directory per month in which they ran, of which [`results/2026-11/`](results/2026-11/) is the latest.
 These results are discussed on https://comunica.dev/performance/.
 
+## Comunica-HDT
+
+`comunica-hdt` runs Comunica's HDT engine ([`@comunica/query-sparql-hdt`](https://github.com/comunica/comunica/tree/next/minor/engines/query-sparql-hdt)), which reads HDT files with [hdt-js](https://github.com/rubensworks/hdt.js).
+As this engine is not released yet, `Dockerfile-comunica-hdt` uses the `comunica/query-sparql-hdt:next` image of Comunica's `next/minor` branch, pinned by digest, while `comunica-memory` uses the `dev` image of `master`.
+`jbr prepare` creates the HDT file and its index with hdt-cpp, as `generateHdt` is set in each experiment.
+
 ## In-memory stores
 
 Oxigraph and Jena are also run with an in-memory store, as the combinations `oxigraph-memory` and `jena-memory`, next to their default disk-based stores (`oxigraph` and the TDB2-based `jena`).
