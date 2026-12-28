@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "name": "watdiv-large",
+  "dependencies": {
+    "@jbr-experiment/watdiv": "^6.6.0",
+    "@jbr-hook/docker": "^6.6.0",
+    "@jbr-hook/sparql-endpoint-comunica": "^6.6.0",
+    "cross-env": "^7.0.3",
+    "jbr": "^6.6.0"
+  },
+  "scripts": {
+    "jbr": "cross-env NODE_OPTIONS=--max-old-space-size=8192 jbr",
+    "validate": "jbr validate",
+    "plot": "npm run plot-small && npm run plot-large && npm run plot-load",
+    "plot-small": "psbr tex query combinations/combination_*/output -n 'plot_small' -q '^[^C]' --svg --logY -c Paired --legendPos 1.17,1.0 --overrideCombinationLabels Comunica-HDT,Oxigraph-Rust,Jena,Virtuoso,GraphDB,QLever",
+    "plot-large": "psbr tex query combinations/combination_*/output -n 'plot_large' -q '^C' --svg --logY -c Paired --legendPos 1.98,1.0 --overrideCombinationLabels Comunica-HDT,Oxigraph-Rust,Jena,Virtuoso,GraphDB,QLever",
+    "plot-load": "node ../../scripts/load-times.js ."
+  }
+}

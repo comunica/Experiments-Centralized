@@ -23,6 +23,7 @@ jobs:
         experiment:
           - bsbm
           - watdiv
+          - watdiv-large
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out repository

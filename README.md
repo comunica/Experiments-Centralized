@@ -3,6 +3,7 @@
 This repo contains several experiments to compare the performance of Comunica when run in a centralized setting.
 
 Please refer to the README within each `experiments/*` directory on how to run these experiments.
+`experiments/watdiv-large` runs WatDiv at a larger scale than `experiments/watdiv`, with a subset of its engines.
 The results of each round of experiments are in `results/`, in a directory per month in which they ran, of which [`results/2026-11/`](results/2026-11/) is the latest.
 These results are discussed on https://comunica.dev/performance/.
 

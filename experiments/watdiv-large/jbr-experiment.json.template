@@ -1,0 +1,23 @@
+{
+  "@context": [
+    "https://linkedsoftwaredependencies.org/bundles/npm/jbr/^6.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@jbr-experiment/watdiv/^6.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@jbr-hook/sparql-endpoint-comunica/^6.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@jbr-hook/docker/^6.0.0/components/context.jsonld"
+  ],
+  "@id": "urn:jbr:watdiv-large",
+  "@type": "ExperimentWatDiv",
+  "datasetScale": 10000,
+  "queryCount": 5,
+  "queryRecurrence": 1,
+  "generateHdt": true,
+  "endpointUrl": "%FACTOR-endpointUrl%",
+  "endpointUrlExternal": "%FACTOR-endpointUrlExternal%",
+  "queryRunnerReplication": 3,
+  "queryRunnerWarmupRounds": 1,
+  "queryRunnerRequestDelay": 0,
+  "queryRunnerEndpointAvailabilityCheckTimeout": 1000,
+  "queryRunnerUrlParams": {},
+  "queryRunnerRecordTimestamps": "first",
+  "hookSparqlEndpoint": %FACTOR-hookSparqlEndpoint%
+}
