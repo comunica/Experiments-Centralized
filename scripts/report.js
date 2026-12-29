@@ -6,7 +6,8 @@
 // Each input is one of:
 // - an experiment directory (containing jbr-combinations.json), such as experiments/watdiv;
 // - a directory containing experiment directories, such as experiments;
-// - a data file written earlier with --save-data, to combine runs at different scales.
+// - a data file written earlier with --save-data, to combine runs at different scales;
+// - a file written earlier with --export, such as published results, of which later inputs can replace runs.
 // Append =<label> to an experiment directory to name its run, such as experiments/watdiv=WatDiv-small.
 //
 // Options:
@@ -281,7 +282,8 @@ function collectExperiment(dir, label) {
 function collectInput(input) {
   const [ target, label ] = input.split(/=(.*)/su);
   if (fs.statSync(target).isFile()) {
-    return readJson(target).runs;
+    // Exports leave out empty labels and local paths, which later inputs need to replace their runs.
+    return readJson(target).runs.map(run => ({ ...run, label: run.label ?? null, source: run.source ?? path.resolve(target) }));
   }
   if (fs.existsSync(path.join(target, 'jbr-combinations.json'))) {
     return [ collectExperiment(target, label) ];
