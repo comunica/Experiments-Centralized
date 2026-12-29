@@ -11,8 +11,6 @@ These results are discussed on https://comunica.dev/performance/.
 `comunica-hdt` runs Comunica's HDT engine ([`@comunica/query-sparql-hdt`](https://github.com/comunica/comunica/tree/next/minor/engines/query-sparql-hdt)), which reads HDT files with [hdt-js](https://github.com/rubensworks/hdt.js).
 As this engine is not released yet, `Dockerfile-comunica-hdt` uses the `comunica/query-sparql-hdt:next` image of Comunica's `next/minor` branch, pinned by digest, while `comunica-memory` uses the `dev` image of `master`.
 When its container starts, it creates the HDT file, its index and its counts file from the dataset's N-Triples with hdt-js (`hdt-js create --index`), and then starts the server on them.
-The Dockerfile installs hdt-js 0.1.1 in the image, which has 0.1.0, as 0.1.1 fixes a memory leak while creating HDT files; Comunica then uses 0.1.1 as well.
-It does so in one thread, as each engine's container gets one CPU, and with the server's memory limit, of which hdt-js uses half before it writes triples to temporary files.
 So its ingestion time is that of creating these files plus opening them. `generateHdt` is off in the experiments, as it would make `jbr prepare` create an HDT file with hdt-cpp, which is not used.
 
 ## In-memory stores
