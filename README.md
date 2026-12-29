@@ -85,6 +85,16 @@ $ node scripts/report.js --export results/results.json results/data-small.json r
 The [Centralized performance](https://comunica.dev/performance/#centralized-performance) section of comunica.dev shows such a file, which is `public/performance-centralized/results.json` in the [website repository](https://github.com/comunica/website).
 The export includes the number of triples of each run when its experiment directory still contains `generated/dataset.nt`.
 
+An exported file can also be an input, of which later inputs replace the runs of the same experiment and scale.
+So after rerunning one experiment, such as WatDiv, you can update published results with it:
+
+```bash
+$ node scripts/report.js --save-data results/data-watdiv.json experiments/watdiv
+$ node scripts/report.js --export results/results.json results/2026-11/results.json results/data-watdiv.json
+```
+
+Runs read from an export keep their counts of invalid results, but not which queries they were.
+
 ## Query timeouts
 
 All engines stop evaluating a query after 300 seconds, so that a timed-out query does not keep using the CPU while the next queries are measured.
