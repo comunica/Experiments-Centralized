@@ -8,7 +8,7 @@
   "@id": "urn:jbr:bsbm:combination_2",
   "@type": "ExperimentBsbm",
   "productCount": 1000,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "http://host.docker.internal:3001/query",
   "endpointUrlExternal": "http://localhost:3001/",
   "warmupRuns": 5,

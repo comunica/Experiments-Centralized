@@ -25,7 +25,7 @@ Queries time out after 300 seconds.
 Each directory has:
 
 - `plot_small` and `plot_large` (WatDiv: C templates in `plot_large`; BSBM: query 5 in `plot_large`), or `plot_short` and `plot_complex` (LDBC SNB), as CSV, TeX and SVG files: the mean execution time of each query template, on a logarithmic axis. Query templates that an engine did not answer, through timeouts or errors, have no bar for that engine.
-- `plot_load_times.csv`, `plot_load_times.svg` and `plot_load_times_store_size.svg`: the time each engine took to load the dataset, and the size of the loaded dataset in memory or on disk (see [Ingestion time and store size](../../README.md#ingestion-time-and-store-size)). For `comunica-hdt`, the loading time includes creating the HDT file and its index.
+- `plot_load_times.csv`, `plot_load_times.svg` and `plot_load_times_store_size.svg`: the time each engine took to load the dataset, and the size of the loaded dataset in memory or on disk (see [Ingestion time and store size](../../README.md#ingestion-time-and-store-size)). For `comunica-hdt`, the loading time includes creating the HDT file and its index with hdt-cpp in `jbr prepare`.
 
 This directory also has:
 

@@ -8,7 +8,7 @@
   "@id": "urn:jbr:bsbm",
   "@type": "ExperimentBsbm",
   "productCount": 1000,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "%FACTOR-endpointUrl%",
   "endpointUrlExternal": "%FACTOR-endpointUrlExternal%",
   "warmupRuns": 5,

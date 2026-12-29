@@ -8,7 +8,7 @@
   "@id": "urn:jbr:bsbm:combination_6",
   "@type": "ExperimentBsbm",
   "productCount": 1000,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "http://host.docker.internal:3001/repositories/experiment",
   "endpointUrlExternal": "http://localhost:3001/rest/repositories",
   "warmupRuns": 5,

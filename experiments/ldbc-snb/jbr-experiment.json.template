@@ -11,7 +11,7 @@
   "hadoopMemory": "4G",
   "queryCount": 2,
   "querySeed": 12345,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "%FACTOR-endpointUrl%",
   "endpointUrlExternal": "%FACTOR-endpointUrlExternal%",
   "queryRunnerReplication": 3,
