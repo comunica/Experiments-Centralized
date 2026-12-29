@@ -10,7 +10,7 @@
   "datasetScale": 10,
   "queryCount": 5,
   "queryRecurrence": 1,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "http://localhost:3001/query",
   "endpointUrlExternal": "http://localhost:3001/store?graph=urn:jbr:ready",
   "queryRunnerReplication": 3,

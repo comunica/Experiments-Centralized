@@ -1,9 +1,10 @@
-# Adds the HDT actor to the Comunica master dev image, installing it from npm instead of the image's build-time registry
-FROM comunica/query-sparql-file:dev@sha256:11d437c7758833586b40d0a0e006b1fc581ecd98a5b33eb5481d2160490bce15
+# The HDT engine of the Comunica next/minor image, which reads HDT files with hdt-js
+# When bumping, match the versioned config import in comunica-hdt-config.json to config/config-default.json in this image.
+FROM comunica/query-sparql-hdt:next@sha256:1b2b195c6f0523960791d0838ea52937676f7454a6db074f4d22ad9a2ccd0b25
 
-RUN npm config set @comunica:registry https://registry.npmjs.org/ && \
-    npm install --no-save --omit=dev @comunica/actor-query-source-identify-hdt@5.0.1 @comunica/config-query-sparql-hdt@5.0.1 && \
-    test -f node_modules/hdt/build/Release/hdt.node
+# hdt-js 0.1.1 stops keeping chunks of the input in memory while it creates HDT files, and this image has 0.1.0.
+# This can be removed once the image has hdt-js 0.1.1 or later.
+RUN npm install --omit=dev --save-exact hdt-js@0.1.1 && [ "$(node -p 'require("hdt-js/package.json").version')" = 0.1.1 ]
 
 ARG CONFIG_CLIENT
 ARG QUERY_TIMEOUT
@@ -18,10 +19,17 @@ ENV MAX_MEMORY=$MAX_MEMORY
 ENV QUERY_TIMEOUT=$QUERY_TIMEOUT
 ENV LOG_LEVEL=$LOG_LEVEL
 # Generic query executions per worker before it accepts requests, to warm up the JIT compiler
-# (the dataset is loaded during this warm-up; comunica-ingestion-timer.js reports how long that loading takes)
+# (the dataset is opened during this warm-up)
 ENV WARMUP=2000
 
 EXPOSE 3000
 
 ENTRYPOINT []
-CMD [ "/bin/sh", "-c", "node --max-old-space-size=$MAX_MEMORY --max-semi-space-size=256 $([ -f /tmp/comunica-ingestion-timer.js ] && echo --require /tmp/comunica-ingestion-timer.js) ./bin/http.js -c /tmp/context.json -p 3000 -t $QUERY_TIMEOUT -l $LOG_LEVEL --warmup $WARMUP" ]
+# Creates the HDT file, its index and its counts file from the dataset with the hdt-js of this image, in one thread as the
+# container gets one CPU, and with the memory limit of the server. comunica-ingestion-timer.js adds how long that takes
+# (JBR_HDT_CREATION_MS) to the time of opening the file.
+CMD start=$(date +%s%3N) \
+  && node --max-old-space-size=$MAX_MEMORY node_modules/hdt-js/bin/hdt-js.js create /tmp/dataset.nt -o /tmp/dataset.hdt --index --threads 1 \
+  && export JBR_HDT_CREATION_MS=$(( $(date +%s%3N) - start )) \
+  && echo "Created the HDT file, its index and its counts file with hdt-js in $JBR_HDT_CREATION_MS ms" \
+  && node --max-old-space-size=$MAX_MEMORY --max-semi-space-size=256 $([ -f /tmp/comunica-ingestion-timer.js ] && echo --require /tmp/comunica-ingestion-timer.js) ./bin/http.js -c /tmp/context.json -p 3000 -t $QUERY_TIMEOUT -l $LOG_LEVEL --warmup $WARMUP

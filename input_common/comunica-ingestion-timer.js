@@ -1,9 +1,11 @@
 // Prints the time Comunica takes to load its dataset as "JBR_INGESTION_TIME_S <seconds>", like the other engines' startup scripts.
 // It counts from opening the dataset until it can be queried: reading, parsing, metadata extraction and building the in-memory
-// store for an RDF file, or opening an HDT file and its index. Building the engine, the warm-up queries and evaluating the query
+// store for an RDF file, or opening an HDT file and its index. For an HDT file, the time to create it from the dataset is added,
+// which Dockerfile-comunica-hdt passes as JBR_HDT_CREATION_MS. Building the engine, the warm-up queries and evaluating the query
 // that triggered the load are not counted.
 // It also prints the size of the loaded dataset as "JBR_STORE_SIZE_BYTES <bytes> <memory|disk>": for an RDF file, the used heap
-// and external memory after loading minus before, both after garbage collection; for an HDT file, the size of the file and its index.
+// and external memory after loading minus before, both after garbage collection; for an HDT file, the size of the file, its index
+// and its counts file.
 // Loaded with `node --require`, so it works with Comunica's published images; only the first load is reported.
 const fs = require('node:fs');
 const v8 = require('node:v8');
@@ -40,12 +42,12 @@ function begin(measureMemory) {
   return starting;
 }
 
-function reportTime() {
+function reportTime(extraSeconds = 0) {
   if (reported || start === undefined) {
     return false;
   }
   reported = true;
-  process.stderr.write(`JBR_INGESTION_TIME_S ${(Number(process.hrtime.bigint() - start) / 1e9).toFixed(3)}\n`);
+  process.stderr.write(`JBR_INGESTION_TIME_S ${(Number(process.hrtime.bigint() - start) / 1e9 + extraSeconds).toFixed(3)}\n`);
   return true;
 }
 
@@ -83,7 +85,7 @@ if (dereferenceFile && identifyFile) {
   };
 }
 
-// HDT files: opening the file and its index
+// HDT files: creating them, and opening the file and its index
 const identifyHdt = load('@comunica/actor-query-source-identify-hdt');
 if (identifyHdt) {
   const { ActorQuerySourceIdentifyHdt } = identifyHdt;
@@ -91,9 +93,9 @@ if (identifyHdt) {
   ActorQuerySourceIdentifyHdt.prototype.run = async function (action, ...args) {
     await begin(false);
     const result = await run.call(this, action, ...args);
-    if (reportTime()) {
+    if (reportTime(Number(process.env.JBR_HDT_CREATION_MS ?? 0) / 1000)) {
       const file = action.querySourceUnidentified.value;
-      const size = [ file, `${file}.index.v1-1` ]
+      const size = [ file, `${file}.index.v1-1`, `${file}.counts` ]
         .filter(path => fs.existsSync(path))
         .reduce((sum, path) => sum + fs.statSync(path).size, 0);
       reportStoreSize(size, 'disk');

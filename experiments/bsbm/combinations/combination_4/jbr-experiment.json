@@ -8,7 +8,7 @@
   "@id": "urn:jbr:bsbm:combination_4",
   "@type": "ExperimentBsbm",
   "productCount": 1000,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "http://host.docker.internal:3001/bigdata/sparql?maxQueryTimeMillis=300000",
   "endpointUrlExternal": "http://localhost:3001/bigdata/",
   "warmupRuns": 5,

@@ -10,7 +10,7 @@
   "datasetScale": 10,
   "queryCount": 5,
   "queryRecurrence": 1,
-  "generateHdt": true,
+  "generateHdt": false,
   "endpointUrl": "http://localhost:3001/mydataset/query",
   "endpointUrlExternal": "http://localhost:3001/",
   "queryRunnerReplication": 3,

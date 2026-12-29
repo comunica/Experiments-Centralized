@@ -107,7 +107,7 @@
       <dt>Invalid</dt>
       <dd>Queries whose result count differs from the count that a strict majority of the engines returned for the same query, among the engines that answered it without an error. A template with invalid results counts as not answered, like a failure. Counts are compared rather than the results themselves, as engines write equal values differently. BSBM's driver only reports an average count per query type, so a type is checked as a whole, and its DESCRIBE and CONSTRUCT types (Q9 and Q12) are not checked, as their result sizes differ by engine.</dd>
       <dt>Startup and ingestion</dt>
-      <dd>Startup is the time from starting an endpoint until it answers, including loading the data. Ingestion is the time an engine reports for loading the data itself, without its startup or warm-up (for Comunica, from opening the dataset until it can be queried). Comunica-HDT's HDT file is created before the run, so its ingestion only opens that file.</dd>
+      <dd>Startup is the time from starting an endpoint until it answers, including loading the data. Ingestion is the time an engine reports for loading the data itself, without its startup or warm-up (for Comunica, from opening the dataset until it can be queried). Comunica-HDT creates its HDT file, index and counts file from the dataset with hdt-js when it starts, and its ingestion includes that.</dd>
       <dt>Store size</dt>
       <dd>What the loaded dataset takes where the engine keeps it: in memory for in-memory engines, and on disk (allocated space) for the others. Memory and disk sizes are not directly comparable, as engines can compress on disk and use formats that are slower to read. The repository's README lists how each engine measures it.</dd>
       <dt>Scaling</dt>
