@@ -1,5 +1,6 @@
+# The file engine of the Comunica next/minor image, like Comunica-HDT
 # When bumping, match the versioned config import in comunica-memory-config.json to config/config-default.json in this image.
-FROM comunica/query-sparql-file:dev@sha256:11d437c7758833586b40d0a0e006b1fc581ecd98a5b33eb5481d2160490bce15
+FROM comunica/query-sparql-file:next@sha256:3c69e7d2cb96347fce8133cc9e9d616d425a1f15347a156e73bdda088adb374d
 
 ARG CONFIG_CLIENT
 ARG QUERY_TIMEOUT
