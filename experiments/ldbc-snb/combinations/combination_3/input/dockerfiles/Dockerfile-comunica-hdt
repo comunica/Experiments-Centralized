@@ -1,10 +1,6 @@
 # The HDT engine of the Comunica next/minor image, which reads HDT files with hdt-js
 # When bumping, match the versioned config import in comunica-hdt-config.json to config/config-default.json in this image.
-FROM comunica/query-sparql-hdt:next@sha256:1b2b195c6f0523960791d0838ea52937676f7454a6db074f4d22ad9a2ccd0b25
-
-# hdt-js 0.1.1 stops keeping chunks of the input in memory while it creates HDT files, and this image has 0.1.0.
-# This can be removed once the image has hdt-js 0.1.1 or later.
-RUN npm install --omit=dev --save-exact hdt-js@0.1.1 && [ "$(node -p 'require("hdt-js/package.json").version')" = 0.1.1 ]
+FROM comunica/query-sparql-hdt:next@sha256:3ad21f0c17403b27e1afdaac3a2416e486efd40730033e7731a77fcdf589ca74
 
 ARG CONFIG_CLIENT
 ARG QUERY_TIMEOUT
