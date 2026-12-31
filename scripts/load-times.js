@@ -9,7 +9,8 @@
 // - Ingestion time (s), from the first source that exists:
 //   - A "JBR_INGESTION_TIME_S <seconds>" line in any log file in output/logs (printed by the engine startup scripts,
 //     and for Comunica by input/comunica-ingestion-timer.js, which times only loading the dataset, and for an HDT file
-//     also creating it with hdt-js when the container starts).
+//     also creating it with hdt-js when the container starts). If jbr created the HDT file in its prepare step (generateHdt),
+//     the time it took is added, from the "Took <seconds> s" lines at the end of its logs *-hdt.txt and *-hdt-index.txt.
 //   - output/logs/sparql-endpoint-comunica-preload-time.csv (ms, written by the Comunica hook if preloadQuery is set),
 //     only if Comunica did not warm up: a warm-up loads the dataset before the preload query, which then measures no loading.
 // - Store size: a "JBR_STORE_SIZE_BYTES <bytes> <memory|disk>" line in any log file in output/logs (printed by the engine startup
@@ -21,6 +22,8 @@ const path = require('node:path');
 const MARKER = /JBR_INGESTION_TIME_S ([\d.]+)/u;
 const STORE_SIZE_MARKER = /JBR_STORE_SIZE_BYTES (-?\d+) (\w+)/u;
 const WARMUP = /warmed up with \d+ query executions/u;
+const HDT_LOG = /-hdt(?:-index)?\.txt$/u;
+const HDT_TOOK = /(?:^|\n)Took ([\d.]+) s\n$/u;
 
 function parseArgs(argv) {
   const args = { experimentDir: undefined, labels: undefined, name: 'plot_load_times' };
@@ -51,7 +54,7 @@ function readIngestionTime(logsDir) {
   for (const file of logFiles) {
     const match = MARKER.exec(fs.readFileSync(path.join(logsDir, file), 'utf8'));
     if (match) {
-      return Math.round(Number(match[1]) * 1000);
+      return Math.round(Number(match[1]) * 1000) + readHdtCreationTime(logsDir);
     }
   }
   const comunicaLog = path.join(logsDir, 'sparql-endpoint-comunica.txt');
@@ -59,6 +62,18 @@ function readIngestionTime(logsDir) {
     return undefined;
   }
   return readCsvTime(path.join(logsDir, 'sparql-endpoint-comunica-preload-time.csv'));
+}
+
+// The time (ms) that jbr took to create an HDT file, its index and its counts file, or 0 if it did not create them
+function readHdtCreationTime(logsDir) {
+  let time = 0;
+  for (const file of fs.readdirSync(logsDir).filter(f => HDT_LOG.test(f))) {
+    const match = HDT_TOOK.exec(fs.readFileSync(path.join(logsDir, file), 'utf8'));
+    if (match) {
+      time += Math.round(Number(match[1]) * 1000);
+    }
+  }
+  return time;
 }
 
 function readStoreSize(logsDir) {
