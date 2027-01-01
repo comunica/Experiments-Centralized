@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "name": "watdiv-scaling",
+  "dependencies": {
+    "@jbr-experiment/watdiv": "^6.12.0",
+    "@jbr-hook/docker": "^6.12.0",
+    "@jbr-hook/sparql-endpoint-comunica": "^6.12.0",
+    "cross-env": "^7.0.3",
+    "jbr": "^6.12.0"
+  },
+  "scripts": {
+    "jbr": "cross-env NODE_OPTIONS=--max-old-space-size=32768 jbr",
+    "validate": "jbr validate",
+    "plot": "npm run plot-small && npm run plot-large && npm run plot-load",
+    "plot-small": "psbr tex query combinations/combination_*/output -n 'plot_small' -q '^[^C]' --svg --logY -c Paired --legendPos 1.17,1.0 --overrideCombinationLabels Scale-10000,Scale-40000,Scale-100000",
+    "plot-large": "psbr tex query combinations/combination_*/output -n 'plot_large' -q '^C' --svg --logY -c Paired --legendPos 1.98,1.0 --overrideCombinationLabels Scale-10000,Scale-40000,Scale-100000",
+    "plot-load": "node ../../scripts/load-times.js ."
+  }
+}

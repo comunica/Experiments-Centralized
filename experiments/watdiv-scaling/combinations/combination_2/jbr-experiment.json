@@ -1,0 +1,47 @@
+{
+  "@context": [
+    "https://linkedsoftwaredependencies.org/bundles/npm/jbr/^6.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@jbr-experiment/watdiv/^6.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@jbr-hook/sparql-endpoint-comunica/^6.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@jbr-hook/docker/^6.0.0/components/context.jsonld"
+  ],
+  "@id": "urn:jbr:watdiv-scaling:combination_2",
+  "@type": "ExperimentWatDiv",
+  "datasetScale": 100000,
+  "queryCount": 5,
+  "queryRecurrence": 1,
+  "compressDataset": true,
+  "generateHdt": true,
+  "hdtThreads": 8,
+  "hdtMemoryBudget": "32G",
+  "endpointUrl": "http://localhost:3001/sparql",
+  "endpointUrlExternal": "http://localhost:3001/sparql",
+  "queryRunnerReplication": 3,
+  "queryRunnerWarmupRounds": 1,
+  "queryRunnerRequestDelay": 0,
+  "queryRunnerEndpointAvailabilityCheckTimeout": 1000,
+  "queryRunnerUrlParams": {},
+  "queryRunnerRecordTimestamps": "first",
+  "hookSparqlEndpoint": {
+    "@id": "urn:jbr:watdiv-scaling:combination_2:hookSparqlEndpoint",
+    "@type": "HookSparqlEndpointComunica",
+    "dockerfileClient": "input/dockerfiles/Dockerfile-comunica-hdt",
+    "resourceConstraints": {
+      "@type": "StaticDockerResourceConstraints",
+      "cpu_percentage": 100
+    },
+    "configClient": "input/comunica-hdt-config.json",
+    "contextClient": "input/comunica-hdt-context.json",
+    "additionalBinds": [
+      "input/comunica-ingestion-timer.js:/tmp/comunica-ingestion-timer.js",
+      "generated/dataset.hdt:/tmp/dataset.hdt:ro",
+      "generated/dataset.hdt.index.v1-1:/tmp/dataset.hdt.index.v1-1:ro",
+      "generated/dataset.hdt.counts:/tmp/dataset.hdt.counts:ro"
+    ],
+    "clientPort": 3001,
+    "clientLogLevel": "info",
+    "queryTimeout": 300,
+    "maxMemory": 8192,
+    "preloadQuery": true
+  }
+}

@@ -13,7 +13,10 @@ As this engine is not released yet, `Dockerfile-comunica-hdt` uses the `comunica
 When its container starts, it creates the HDT file, its index and its counts file from the dataset's N-Triples with hdt-js (`hdt-js create --index`), and then starts the server on them.
 The image has hdt-js 0.2.0, which both creates these files and answers the queries.
 It creates them in one thread, as each engine's container gets one CPU, and with the server's memory limit, of which hdt-js uses half before it writes triples to temporary files.
-So its ingestion time is that of creating these files plus opening them. `generateHdt` is off in the experiments, as it would make `jbr prepare` create an HDT file with hdt-cpp, which is not used.
+So its ingestion time is that of creating these files plus opening them. `generateHdt` is off in these experiments, as the container creates the files.
+If the HDT file is mounted already, it uses that file with its index and counts file instead.
+The [`watdiv-scaling`](experiments/watdiv-scaling/) experiment does that for WatDiv with up to 11 billion triples,
+where `jbr prepare` creates these files with hdt-js in 8 threads (`generateHdt`) from a dataset compressed with gzip.
 
 ## In-memory stores
 

@@ -1,0 +1,13 @@
+{
+  "@context": [
+    "https://linkedsoftwaredependencies.org/bundles/npm/jbr/^6.0.0/components/context.jsonld"
+  ],
+  "@id": "urn:jbr:watdiv-scaling-combinations",
+  "@type": "FractionalCombinationProvider",
+  "commonGenerated": false,
+  "combinations": [
+    { "name": "scale-10000", "datasetScale": 10000 },
+    { "name": "scale-40000", "datasetScale": 40000 },
+    { "name": "scale-100000", "datasetScale": 100000 }
+  ]
+}

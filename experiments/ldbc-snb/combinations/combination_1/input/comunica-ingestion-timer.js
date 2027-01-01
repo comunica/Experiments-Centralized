@@ -1,8 +1,8 @@
 // Prints the time Comunica takes to load its dataset as "JBR_INGESTION_TIME_S <seconds>", like the other engines' startup scripts.
 // It counts from opening the dataset until it can be queried: reading, parsing, metadata extraction and building the in-memory
-// store for an RDF file, or opening an HDT file and its index. For an HDT file, the time to create it from the dataset is added,
-// which Dockerfile-comunica-hdt passes as JBR_HDT_CREATION_MS. Building the engine, the warm-up queries and evaluating the query
-// that triggered the load are not counted.
+// store for an RDF file, or opening an HDT file and its index. For an HDT file that Dockerfile-comunica-hdt creates, the time to
+// create it from the dataset is added, which it passes as JBR_HDT_CREATION_MS. Building the engine, the warm-up queries and
+// evaluating the query that triggered the load are not counted.
 // It also prints the size of the loaded dataset as "JBR_STORE_SIZE_BYTES <bytes> <memory|disk>": for an RDF file, the used heap
 // and external memory after loading minus before, both after garbage collection; for an HDT file, the size of the file, its index
 // and its counts file.
